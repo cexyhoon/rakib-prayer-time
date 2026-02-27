@@ -7,9 +7,24 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// 🔐 API KEY PROTECTION
+app.use("/api", (req, res, next) => {
+  const apiKey = req.headers["x-api-key"] || req.query.apikey;
+
+  if (!apiKey || apiKey !== process.env.API_KEY) {
+    return res.status(401).json({
+      status: false,
+      message: "Unauthorized! Invalid API Key"
+    });
+  }
+
+  next();
+});
+
 const routes = require("./routes/routes");
 app.use("/api", routes);
 
+// Public Home Route
 app.get("/", (req, res) => {
   res.json({
     status: true,
