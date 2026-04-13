@@ -1,5 +1,16 @@
 const axios = require("axios");
 
+// time formatter (AM/PM + remove timezone)
+function formatTime(timeStr) {
+  const time = timeStr.split(" ")[0]; // remove (+06)
+  let [hour, minute] = time.split(":").map(Number);
+
+  const ampm = hour >= 12 ? "PM" : "AM";
+  hour = hour % 12 || 12;
+
+  return `${hour}:${minute.toString().padStart(2, "0")} ${ampm}`;
+}
+
 exports.getRamadanTimes = async (req, res) => {
   const { location } = req.query;
 
@@ -18,7 +29,6 @@ exports.getRamadanTimes = async (req, res) => {
     const apiUrl = `https://api.aladhan.com/v1/calendarByCity?city=${location}&country=Bangladesh&method=1&month=${month}&year=${year}`;
 
     const response = await axios.get(apiUrl);
-
     const data = response.data.data;
 
     const todayData = data[today.getDate() - 1];
@@ -27,13 +37,13 @@ exports.getRamadanTimes = async (req, res) => {
       status: true,
       location,
       date: todayData.date.readable,
-      sehri: todayData.timings.Fajr,
-      iftar: todayData.timings.Maghrib,
-      fajr: todayData.timings.Fajr,
-      dhuhr: todayData.timings.Dhuhr,
-      asr: todayData.timings.Asr,
-      maghrib: todayData.timings.Maghrib,
-      isha: todayData.timings.Isha
+      sehri: formatTime(todayData.timings.Fajr),
+      sunrise: formatTime(todayData.timings.Sunrise),
+      fajr: formatTime(todayData.timings.Fajr),
+      dhuhr: formatTime(todayData.timings.Dhuhr),
+      asr: formatTime(todayData.timings.Asr),
+      maghrib: formatTime(todayData.timings.Maghrib),
+      isha: formatTime(todayData.timings.Isha)
     });
 
   } catch (err) {
