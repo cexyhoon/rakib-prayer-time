@@ -26,7 +26,7 @@ exports.getRamadanTimes = async (req, res) => {
     const month = today.getMonth() + 1;
     const year = today.getFullYear();
 
-    const apiUrl = `https://api.aladhan.com/v1/calendarByCity?city=${location}&country=Bangladesh&method=1&month=${month}&year=${year}`;
+    const apiUrl = `https://api.aladhan.com/v1/calendarByCity?city=${encodeURIComponent(location)}&country=Bangladesh&method=1&school=1&month=${month}&year=${year}`;
 
     const response = await axios.get(apiUrl);
     const data = response.data.data;
@@ -36,6 +36,7 @@ exports.getRamadanTimes = async (req, res) => {
     res.json({
       status: true,
       location,
+      madhab: "Hanafi",
       date: todayData.date.readable,
       sehri: formatTime(todayData.timings.Fajr),
       sunrise: formatTime(todayData.timings.Sunrise),
